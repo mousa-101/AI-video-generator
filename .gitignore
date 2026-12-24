@@ -89,3 +89,9 @@ Pasted text.txt
 *.pkcs12
 *.token
 /service-account.json
+.ruff_cache/
+*.srt
+*.part.*
+plan.json
+demo-plan*.json
+*.tar.gz
