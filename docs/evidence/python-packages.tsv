@@ -1,0 +1,55 @@
+group	name	version	metadata_only
+core	annotated-doc	0.0.5	MIT
+core	annotated-types	0.8.0	MIT
+core	anyio	4.14.2	MIT
+core	certifi	2026.10.19	MPL-2.0
+core	cffi	2.1.1	MIT-0
+core	click	8.4.2	BSD-3-Clause
+core	cryptography	50.0.0	Apache-2.0 OR BSD-3-Clause
+core	fastapi	0.141.1	MIT
+core	h11	0.16.0	MIT
+core	httpcore	1.0.9	BSD-3-Clause
+core	httpx	0.28.1	BSD-3-Clause
+core	idna	3.18	BSD-3-Clause
+core	pycparser	3.0	BSD-3-Clause
+core	pydantic	2.13.4	MIT
+core	pydantic_core	2.46.4	MIT
+core	starlette	1.6.0	BSD-3-Clause
+core	typing-inspection	0.4.3	MIT
+core	typing_extensions	4.16.0	PSF-2.0
+core	uvicorn	0.52.1	BSD-3-Clause
+voice	attrs	26.1.0	MIT
+voice	babel	2.19.0	BSD-3-Clause
+voice	cloudpickle	3.1.3	BSD-3-Clause
+voice	coloredlogs	15.0.1	MIT
+voice	colorlog	6.12.0	MIT License
+voice	csvw	4.2.0	Apache 2.0
+voice	dlinfo	2.0.0	MIT
+voice	espeakng-loader	0.2.4	REVIEW
+voice	flatbuffers	26.12.11	Apache 2.0
+voice	humanfriendly	10.1	MIT
+voice	isodate	0.7.2	REVIEW LICENSE FILES
+voice	joblib	1.6.0	BSD-3-Clause
+voice	jsonschema	4.26.0	MIT
+voice	jsonschema-specifications	2025.9.1	MIT
+voice	kokoro-onnx	0.4.9	REVIEW
+voice	language-tags	1.3.2	MIT
+voice	mpmath	1.3.0	BSD
+voice	numpy	2.3.5	REVIEW LICENSE FILES
+voice	onnxruntime	1.23.2	MIT License
+voice	packaging	26.4	Apache-2.0 OR BSD-2-Clause
+voice	phonemizer-fork	3.3.2	GNU GENERAL PUBLIC LICENSE
+voice	protobuf	7.37.1	BSD-3-Clause
+voice	pyparsing	3.3.4	MIT
+voice	python-dateutil	4.0.0	BSD-3-Clause
+voice	rdflib	7.6.0	BSD-3-Clause
+voice	referencing	0.37.0	MIT
+voice	regex	2026.12.23	Apache-2.0 AND CNRI-Python
+voice	rfc3986	1.5.0	Apache 2.0
+voice	rpds-py	2026.12.2	MIT
+voice	segments	2.4.0	Apache 2.0
+voice	sympy	1.14.0	BSD
+voice	termcolor	3.4.0	MIT
+voice	typing_extensions	4.16.0	PSF-2.0
+voice	tzdata	2026.6	Apache-2.0
+voice	uritemplate	4.2.0	BSD 3-Clause OR Apache-2.0

@@ -1,0 +1,100 @@
+{
+  "scope": "Observed local development run on Linux x86_64. Existing silent footage only. No new visual generation.",
+  "python": "3.12.16",
+  "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "director": "Qwen2.5-1.5B-Instruct Q4_K_M via llama.cpp b13707, CPU, two threads",
+  "speech": "Kokoro ONNX INT8, af_heart",
+  "input": "One existing silent example-movie.mp4 supplied twice. The source and output media are excluded.",
+  "brief": "Show how a phone sends a request to a server. Then the server replies with a file.",
+  "wall_seconds": {
+    "plan_including_launch": 44.705,
+    "assemble_including_two_tts_invocations": 33.493
+  },
+  "plan": {
+    "revision": 1,
+    "title": "Phone Request",
+    "language": "en",
+    "aspect_ratio": "16:9",
+    "duration_ms": 16000,
+    "mode": "auto",
+    "scenes": [
+      {
+        "scene_id": 1,
+        "duration_ms": 8000,
+        "script": "The phone clicks its button, sending a request.",
+        "visual_prompt": "A phone with a red button on top. The screen shows 'Request'.",
+        "narration": "A phone sends a request to the server.",
+        "audio_cues": [
+          "click"
+        ],
+        "track": "A",
+        "operation": "motion",
+        "asset_ids": [],
+        "depends_on": [],
+        "camera": "static",
+        "seed": 71
+      },
+      {
+        "scene_id": 2,
+        "duration_ms": 8000,
+        "script": "The server's light turns green, indicating the file is ready.",
+        "visual_prompt": "A server with a green light. The screen shows 'File received'.",
+        "narration": "Server replies with file.",
+        "audio_cues": [
+          "click"
+        ],
+        "track": "A",
+        "operation": "motion",
+        "asset_ids": [],
+        "depends_on": [],
+        "camera": "static",
+        "seed": 72
+      }
+    ]
+  },
+  "output": {
+    "video": true,
+    "sha256": "a1fb265ebc75be4752e5931ad6d13714a37b18c8e2b50c08be83e3d77aaaa378",
+    "report": {
+      "kind": "video",
+      "duration_ms": 16000,
+      "streams": [
+        {
+          "codec_name": "mpeg4",
+          "codec_type": "video",
+          "width": 854,
+          "height": 480,
+          "duration": "16.000000"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "duration": "16.000000"
+        },
+        {
+          "codec_name": "mov_text",
+          "codec_type": "subtitle",
+          "duration": "9.622000"
+        }
+      ]
+    },
+    "scenes": [
+      {
+        "scene_id": 1,
+        "source": "supplied",
+        "requested_track": "A",
+        "cached": false,
+        "speech_ms": 2112,
+        "sha256": "3accfd54ec81493ce141995402be1727bd7025fc0c89695c5f166e0c7e38a1ce"
+      },
+      {
+        "scene_id": 2,
+        "source": "supplied",
+        "requested_track": "A",
+        "cached": false,
+        "speech_ms": 1622,
+        "sha256": "b948394a9f60d2a20e37c9836a795c25ff1038b2e5332e5d75819841ae89e8f0"
+      }
+    ]
+  }
+}
