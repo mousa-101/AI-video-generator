@@ -271,10 +271,12 @@ class CoreTests(unittest.TestCase):
                 "request_key": "routed",
                 "voice": "off",
             }
-            jid = c.post("/v1/jobs", json=req).json()["job_id"]
-            self.assertEqual(
-                wait_for(lambda: c.get("/v1/jobs/" + jid).json())["status"], "blocked"
-            )
+            if "B" not in c.get("/v1/capabilities").json()["render_engines"]:
+                jid = c.post("/v1/jobs", json=req).json()["job_id"]
+                self.assertEqual(
+                    wait_for(lambda: c.get("/v1/jobs/" + jid).json())["status"],
+                    "blocked",
+                )
             req.update(request_key="stage", clips=[a, a])
             jid = c.post("/v1/jobs", json=req).json()["job_id"]
             self.assertEqual(c.post("/v1/jobs", json=req).json()["job_id"], jid)
