@@ -6,10 +6,12 @@ import os
 import tempfile
 import threading
 from pathlib import Path
+
 from backend.contracts import JobRequest, Problem
-from skills.registry import SKILLS
+from engines import dispatch
 from pipeline import media
-from pipeline.store import identifier, digest
+from pipeline.store import digest, identifier
+from skills.registry import SKILLS
 
 
 class Cancelled(Exception):
@@ -63,7 +65,7 @@ class Jobs:
                 (pid, request.request_key),
             ).fetchone()
             if exists:
-                if exists["data"] != data:
+                if JobRequest.model_validate_json(exists["data"]) != request:
                     raise Problem(
                         "Request key already used with different options", 409
                     )
@@ -82,8 +84,6 @@ class Jobs:
                 s["scene_id"] for s in scenes
             ]:
                 raise Problem("Unknown scene")
-            if not request.clips and (request.regenerate or request.soundtrack):
-                raise Problem("Assembly needs existing clips")
             assets = self.store.assets(pid)
             if any(assets.get(a, {}).get("kind") != "video" for a in request.clips):
                 raise Problem(
@@ -176,6 +176,14 @@ class Jobs:
                                 raise Problem("Timed out after three attempts")
                             self.mark(jid, "running", f"Timeout. Retry {attempt + 1}")
                             self.stop.wait(2**attempt)
+                except dispatch.Blocked as exc:
+                    self.mark(
+                        jid,
+                        "blocked",
+                        str(exc),
+                        result={"video": False},
+                        error=str(exc),
+                    )
                 except Problem as exc:
                     self.mark(jid, "failed", "Stopped", error=str(exc))
                 except Exception as exc:
@@ -190,52 +198,90 @@ class Jobs:
         plan, _ = self.store.plan(owner, pid, req.revision)
         assets = self.store.assets(pid)
         payloads = SKILLS["track_router_skill"](plan, assets)
-        if not req.clips:
-            self.mark(
-                jid,
-                "blocked",
-                "Rendering engines are not installed in Phase 2",
-                result={"commands": payloads, "video": False},
-            )
-            return
         root = self.store.root
+        self.mark(jid, "running", "Checking engines and assets", done=0)
+        choice = dispatch.decide(plan, req, root)
         parts, captions, evidence = [], [], []
         keys = {}
         changed = set()
         offset = 0
+
+        def check():
+            if self.stop.is_set():
+                # Leave the running row recoverable on startup.
+                raise Cancelled
+            with self.store.db() as c:
+                if (
+                    c.execute("SELECT state FROM jobs WHERE id=?", (jid,)).fetchone()[0]
+                    == "cancelled"
+                ):
+                    raise Cancelled
+
+        def progress(message):
+            self.mark(jid, "running", message)
+
         with tempfile.TemporaryDirectory(dir=root / "work") as tmp:
             folder = Path(tmp)
-            for n, (scene, aid) in enumerate(zip(plan.scenes, req.clips, strict=True)):
+            for n, (scene, command) in enumerate(
+                zip(plan.scenes, payloads, strict=True)
+            ):
                 sid = scene.scene_id
-                self.mark(jid, "running", f"Preparing supplied scene {sid}", done=n)
-                source = root / "assets" / aid
-                if digest(source) != assets[aid]["sha256"]:
+                self.mark(jid, "running", f"Preparing scene {sid}", done=n)
+                selected = dispatch.select(scene, choice)
+                aid = req.clips[n] if req.clips else next(iter(scene.asset_ids), None)
+                reference = root / "assets" / aid if aid else None
+                if reference and digest(reference) != assets[aid]["sha256"]:
                     raise Problem("Input integrity check failed")
-                keydata = [
-                    "phase2.1",
-                    pid,
-                    scene.model_dump(),
-                    plan.aspect_ratio,
-                    req.voice,
-                    assets[aid]["sha256"],
-                    [keys[i] for i in scene.depends_on],
-                ]
-                key = hashlib.sha256(
-                    json.dumps(keydata, sort_keys=True).encode()
-                ).hexdigest()
-                keys[sid] = key
-                part = root / "cache" / (key + ".mkv")
-                info = part.with_suffix(".json")
                 force = sid == req.regenerate or bool(
                     changed.intersection(scene.depends_on)
                 )
-                cached = False
-                if not force and part.exists() and info.exists():
+                while True:
+                    if selected.reason:
+                        progress(f"Scene {sid} using A instead of B: {selected.reason}")
+                    keydata = [
+                        "phase3.0",
+                        pid,
+                        scene.model_dump(),
+                        plan.aspect_ratio,
+                        req.voice,
+                        selected.stamp(),
+                        assets[aid]["sha256"] if aid else None,
+                        [keys[i] for i in scene.depends_on],
+                    ]
+                    key = hashlib.sha256(
+                        json.dumps(keydata, sort_keys=True).encode()
+                    ).hexdigest()
+                    part = root / "cache" / (key + ".mkv")
+                    info = part.with_suffix(".json")
+                    cached = False
+                    if not force and part.exists() and info.exists():
+                        try:
+                            meta = json.loads(info.read_text(encoding="utf-8"))
+                            cached = meta["sha256"] == digest(part)
+                        except (KeyError, ValueError, TypeError):
+                            cached = False
+                    if cached:
+                        break
+                    if selected.track == "supplied":
+                        source, metrics = reference, {}
+                        break
+                    progress(
+                        f"Rendering {sid} on {selected.track} ({selected.profile})"
+                    )
+                    source = folder / "raw.mp4"
                     try:
-                        meta = json.loads(info.read_text())
-                        cached = meta["sha256"] == digest(part)
-                    except (KeyError, ValueError):
-                        cached = False
+                        metrics = dispatch.render(
+                            selected, scene, command, reference, source, progress, check
+                        )
+                    except dispatch.Blocked as exc:
+                        selected = dispatch.alternative(
+                            str(exc), req.allow_fallback and plan.mode == "auto"
+                        )
+                        choice = selected
+                        continue
+                    check()
+                    break
+                keys[sid] = key
                 if not cached:
                     changed.add(sid)
                     voicefile = folder / "voice.wav"
@@ -251,7 +297,11 @@ class Jobs:
                         scene.duration_ms,
                         ms,
                     )
-                    meta = {"speech_ms": ms, "sha256": digest(folder / "stage.mkv")}
+                    meta = {
+                        "metrics": metrics,
+                        "speech_ms": ms,
+                        "sha256": digest(folder / "stage.mkv"),
+                    }
                     (folder / "meta.json").write_text(json.dumps(meta))
                     os.replace(folder / "stage.mkv", part)
                     os.replace(folder / "meta.json", info)
@@ -267,14 +317,16 @@ class Jobs:
                 evidence.append(
                     {
                         "scene_id": sid,
-                        "source": "supplied",
+                        "source": "supplied" if req.clips else "rendered",
+                        "actual_track": selected.track,
+                        "fallback_reason": selected.reason,
                         "requested_track": scene.track,
                         "cached": cached,
                         **meta,
                     }
                 )
                 self.mark(jid, "running", f"Scene {sid} finished", done=n + 1)
-            self.mark(jid, "assembling", "Combining existing footage and audio")
+            self.mark(jid, "assembling", "Combining scenes and audio")
             dest = folder / "video.mp4"
             music = root / "assets" / req.soundtrack if req.soundtrack else None
             if music and digest(music) != assets[req.soundtrack]["sha256"]:

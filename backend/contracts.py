@@ -1,6 +1,7 @@
 """Public input types. The model never receives filesystem paths."""
 
 from typing import Annotated, Literal
+
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 Identifier = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{32}$")]
@@ -30,6 +31,11 @@ class Project(Contract):
         return self
 
 
+class Bar(Contract):
+    label: str = Field(min_length=1, max_length=18)
+    value: float = Field(ge=0, le=999999, allow_inf_nan=False, multiple_of=0.01)
+
+
 class Scene(Contract):
     scene_id: int = Field(ge=1, le=8)
     duration_ms: int = Field(ge=500, le=120000)
@@ -42,7 +48,22 @@ class Scene(Contract):
     asset_ids: list[Identifier] = Field(default_factory=list, max_length=1)
     depends_on: list[int] = Field(default_factory=list, max_length=7)
     camera: Literal["static", "pan", "zoom"] = "static"
+    presentation: Literal["kinetic", "slide", "chart", "steps"] = "kinetic"
+    bars: list[Bar] = Field(default_factory=list, max_length=5)
+    steps: list[Annotated[str, StringConstraints(min_length=1, max_length=30)]] = Field(
+        default_factory=list, max_length=4
+    )
     seed: int = Field(default=0, ge=0, le=2147483647)
+
+    @model_validator(mode="after")
+    def check_graphics(self):
+        if self.track == "B" and self.presentation != "kinetic":
+            raise ValueError("Layouts apply to motion scenes")
+        if bool(self.bars) != (self.presentation == "chart") or bool(self.steps) != (
+            self.presentation == "steps"
+        ):
+            raise ValueError("Charts need bars and step layouts need steps")
+        return self
 
 
 class Plan(Contract):
@@ -82,7 +103,8 @@ class Revision(Contract):
 class JobRequest(Revision):
     project_id: Identifier
     request_key: str = Field(pattern=r"^[a-zA-Z0-9_-]{1,80}$")
-    # Entries follow storyboard order. Empty requests export the routed commands only.
+    # Empty clips render the approved storyboard. Fallback requires a separate opt-in.
+    allow_fallback: bool = False
     clips: list[Identifier] = Field(default_factory=list, max_length=8)
     voice: Literal["flite", "kokoro", "off"] = "kokoro"
     captions: Literal["soft", "burn", "off"] = "soft"

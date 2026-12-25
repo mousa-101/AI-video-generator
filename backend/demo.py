@@ -1,10 +1,10 @@
-"""Interactive, review-first demo over the actual command line, never a renderer."""
+"""Review a real local plan before choosing to render or assemble it."""
 
-from datetime import datetime
-from pathlib import Path
+import json
 import subprocess
 import sys
-import json
+from datetime import datetime
+from pathlib import Path
 
 
 def run(module, *args):
@@ -12,13 +12,15 @@ def run(module, *args):
 
 
 def main():
-    clip = Path(
-        input("Existing MP4 path (use your own silent clip, at least 8 seconds): ")
-        .strip()
-        .strip('"')
-    )
-    if not clip.is_file():
-        sys.exit("Input file not found.")
+    generate = "--render" in sys.argv
+    if not generate:
+        clip = Path(
+            input("Existing MP4 path (use your own silent clip, at least 8 seconds): ")
+            .strip()
+            .strip('"')
+        )
+        if not clip.is_file():
+            sys.exit("Input file not found.")
     folder = Path("private") / datetime.now().strftime("demo-%Y%m%d-%H%M%S")
     folder.mkdir(parents=True)
     plan = folder / "plan.json"
@@ -30,6 +32,8 @@ def main():
         "backend.local",
         "cli",
         "plan",
+        "--mode",
+        "programmatic" if generate else "auto",
         "--seconds",
         "16",
         "--count",
@@ -44,21 +48,30 @@ def main():
         print(
             f"\nScene {s['scene_id']} ({s['duration_ms']} ms, requested {s['operation']})"
         )
+        print(s["script"])
         print(s["visual_prompt"])
         print(s["narration"])
-    print("This will use the supplied footage twice with new narration and captions.")
-    print("It does not run a generative video engine. The original audio is replaced.")
-    if input("Approve this plan and assemble? [y/N] ").strip().lower() != "y":
+    if generate:
+        print(
+            "Track A will render the two headings on CPU with captions and local narration."
+        )
+    else:
+        print(
+            "This will use the supplied footage twice with new narration and captions."
+        )
+        print(
+            "It does not run a generative video engine. The original audio is replaced."
+        )
+    if input("Approve this plan and export? [y/N] ").strip().lower() != "y":
         print(f"Stopped before assembly. Edit and review {plan} with the CLI.")
         return
     run("backend.cli", "approve", str(plan))
-    dest = folder / "assembled.mp4"
+    dest = folder / ("motion.mp4" if generate else "assembled.mp4")
     run(
         "backend.cli",
-        "assemble",
+        "render" if generate else "assemble",
         str(plan),
-        str(clip),
-        str(clip),
+        *([] if generate else [str(clip), str(clip)]),
         "--voice",
         "kokoro",
         "--out",

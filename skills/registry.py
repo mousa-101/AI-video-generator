@@ -1,8 +1,8 @@
 """Translate user-approved scene descriptions into typed worker inputs."""
 
-from backend.contracts import Plan, Scene, Problem, Project
+from backend.contracts import Plan, Problem, Project, Scene
 from backend.director import Draft, write_script
-from pipeline.media import narrate, assemble
+from pipeline.media import assemble, narrate
 
 
 def storyboard(
@@ -51,7 +51,9 @@ def motion(scene: Scene):
         "engine": "timeline",
         "layers": [
             {
-                "kind": "title",
+                "kind": scene.presentation,
+                "bars": [b.model_dump() for b in scene.bars],
+                "steps": scene.steps,
                 "text": scene.script,
                 "start_ms": 0,
                 "end_ms": scene.duration_ms,
@@ -65,14 +67,11 @@ def motion(scene: Scene):
 def diffusion(scene: Scene):
     if scene.track != "B":
         raise Problem("Expected a generative scene")
-    model = (
-        "Wan-AI/Wan2.1-T2V-1.3B-Diffusers"
-        if scene.operation == "T2V"
-        else "Wan-AI/Wan2.1-VACE-1.3B-diffusers"
-    )
+    from engines.weights import WAN
+
     return {
         "engine": "diffusers",
-        "model": model,
+        "model": WAN,
         "prompt": scene.visual_prompt,
         "seed": scene.seed,
         "camera": scene.camera,

@@ -1,15 +1,15 @@
 """Authenticated HTTP API. Share only a pinned TLS endpoint on a private LAN."""
 
-from contextlib import asynccontextmanager
 import hashlib
 import secrets
+import tempfile
 import threading
 import time
+from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Header, Request
 from fastapi.responses import FileResponse, JSONResponse
 from starlette.concurrency import run_in_threadpool
-import tempfile
 
 from backend.cli import capabilities
 from backend.contracts import Contract, JobRequest, Plan, Problem, Project, Revision
@@ -81,7 +81,7 @@ def create_app(folder):
 
     app = FastAPI(
         title="Video.ai",
-        version="0.2.0",
+        version="0.3.0",
         lifespan=lifespan,
         docs_url=None,
         redoc_url=None,
@@ -130,7 +130,7 @@ def create_app(folder):
 
     @app.get("/v1/capabilities")
     def info(owner=Depends(auth.who)):
-        return capabilities()
+        return capabilities(store.root)
 
     @app.get("/v1/projects/{pid}/jobs")
     def history(pid: str, owner=Depends(auth.who)):
@@ -225,8 +225,8 @@ def create_app(folder):
     @app.post("/v1/jobs/{jid}/scenes/{scene}/retry", status_code=202)
     def retry(jid: str, scene: int, owner=Depends(auth.who)):
         previous = queue.get(owner, jid)
-        if previous["status"] not in ("ready", "failed", "cancelled"):
-            raise Problem("Wait for a finished job with supplied clips", 409)
+        if previous["status"] not in ("ready", "failed", "cancelled", "blocked"):
+            raise Problem("Wait for the current job to finish", 409)
         req = JobRequest.model_validate(
             {**previous["request"], "request_key": identifier(), "regenerate": scene}
         )

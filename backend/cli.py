@@ -3,31 +3,37 @@
 import argparse
 import json
 import os
-from pathlib import Path
 import shutil
 import sys
 import time
+from pathlib import Path
+
 from pydantic import ValidationError
 
 from backend import director
 from backend.contracts import JobRequest, Plan, Problem, Project
 from pipeline.jobs import Jobs
-from pipeline.store import Store, identifier
 from pipeline.media import KOKORO, MODELS, supports
+from pipeline.store import Store, identifier
 from skills.registry import SKILLS
 
 
-def capabilities():
-    return dict(
-        llm=director.available(),
-        ffmpeg=bool(shutil.which("ffmpeg")),
-        ffprobe=bool(shutil.which("ffprobe")),
-        flite=supports("flite"),
-        kokoro_files=all((MODELS / name).exists() for name in KOKORO),
-        skills=list(SKILLS),
-        existing_clip_assembly=True,
-        render_engines=[],
-    )
+def capabilities(home=None):
+    from engines.hardware import probe
+
+    info = probe(home)
+    return {
+        "llm": director.available(),
+        "ffmpeg": bool(shutil.which("ffmpeg")),
+        "ffprobe": bool(shutil.which("ffprobe")),
+        "flite": supports("flite"),
+        "kokoro_files": all((MODELS / name).exists() for name in KOKORO),
+        "skills": list(SKILLS),
+        "existing_clip_assembly": True,
+        "render_engines": (["A"] if info["timeline"] else [])
+        + (["B"] if info["profile"] else []),
+        "hardware": info,
+    }
 
 
 def output(data):
@@ -52,18 +58,28 @@ def main():
     edit.add_argument("file", type=Path)
     approve = commands.add_parser("approve")
     approve.add_argument("file", type=Path)
-    job = commands.add_parser("assemble")
-    job.add_argument("file", type=Path)
-    job.add_argument("clips", type=Path, nargs="+")
-    job.add_argument("--out", type=Path, required=True)
-    job.add_argument("--voice", choices=("kokoro", "flite", "off"), default="kokoro")
-    job.add_argument("--captions", choices=("soft", "burn", "off"), default="soft")
-    job.add_argument("--wav", type=Path)
-    job.add_argument("--retry-scene", type=int)
-    job.add_argument("--key", default=identifier())
+    for name in ("assemble", "render"):
+        job = commands.add_parser(name)
+        job.add_argument("file", type=Path)
+        if name == "assemble":
+            job.add_argument("clips", type=Path, nargs="+")
+        else:
+            job.add_argument(
+                "--allow-fallback",
+                action="store_true",
+                help="Allow auto mode to replace unavailable Wan shots with titles",
+            )
+        job.add_argument("--out", type=Path, required=True)
+        job.add_argument(
+            "--voice", choices=("kokoro", "flite", "off"), default="kokoro"
+        )
+        job.add_argument("--captions", choices=("soft", "burn", "off"), default="soft")
+        job.add_argument("--wav", type=Path)
+        job.add_argument("--retry-scene", type=int)
+        job.add_argument("--key", default=identifier())
     args = parser.parse_args()
     if args.command == "doctor":
-        output(capabilities())
+        output(capabilities(args.home))
         return
     store = Store(args.home)
     owner = "local"
@@ -121,7 +137,8 @@ def main():
         project_id=pid,
         revision=plan.revision,
         request_key=args.key,
-        clips=[add(f) for f in args.clips],
+        clips=[add(f) for f in getattr(args, "clips", [])],
+        allow_fallback=getattr(args, "allow_fallback", False),
         voice=args.voice,
         captions=args.captions,
         soundtrack=add(args.wav) if args.wav else None,
