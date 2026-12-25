@@ -72,3 +72,32 @@ git tag -a v0.1.0 -m "Phase 1 architecture and repository baseline"
 ## سياسة المراحل اللاحقة
 
 تبدأ كل ميزة من `dev` بفرع مثل `feature/local-director`. التزامات صغيرة بالإنجليزية تبدأ بمعنى واضح مثل `feat` أو `fix` أو `test` أو `docs`. بعد نجاح الاختبارات تُدمج الميزة في `dev` ثم تنقل النسخة المستقرة إلى `main` ويُنشأ وسم المرحلة. تُرفع الفروع والوسم ويتأكد تطابق المعرّفات، ثم يُطلب الإذن بالمرحلة التالية. يبقى مفتاح APK وأوزان النماذج والملفات المؤقتة ومرفقات الطالب خارج سجل Git.
+
+## سجل المرحلة الثالثة
+
+عند استخدام الحزمة الجاهزة، الالتزامات والوسم موجودة مسبقًا. انشرها من جذر الحزمة عبر `Publish_Phase3.cmd` أو `bash publish.sh`. يتأكد الناشر من الفرعين والوسم والنسخة السابقة ويرفض الكتابة إذا اختلف السجل. لا حاجة لنقل الملفات فوق مجلد قديم. لا يُستخدم الدفع القسري.
+
+هذه الأوامر توثق خطوات الإنشاء من شجرة عمل تستند إلى إصدار المرحلة الثانية، بعد وجود تغييرات المرحلة الثالثة. لا تُعِد إنشاء الالتزامات في الحزمة.
+
+```bash
+git switch dev
+git switch -c feature/dual-engines
+git add -- backend/api.py backend/cli.py backend/contracts.py backend/demo.py backend/director.py engines/*.py engines/wan.json pipeline/jobs.py skills/registry.py requirements.txt requirements-video.txt Demo_Phase3.cmd
+git diff --cached --check
+git commit -m "feat: render motion timelines and Wan VACE scenes with explicit CPU fallback"
+git add -- tests/test_phase2.py tests/test_phase3.py
+git diff --cached --check
+git commit -m "test: exercise rendering, forced modes, cache recovery and real guided inference"
+git add -- README.md THIRD_PARTY_LICENSES.md docs engines/README.md
+git diff --cached --check
+python scripts/verify_phase1.py
+git commit -m "docs: record dual engine setup, measured limits and license evidence"
+git switch dev
+git merge --ff-only feature/dual-engines
+git switch main
+git merge --ff-only dev
+git tag -a v0.3.0 -m "Phase 3 dual video engines and hardware-aware routing"
+git fsck --full
+git push --atomic origin refs/heads/main:refs/heads/main refs/heads/dev:refs/heads/dev refs/tags/v0.3.0:refs/tags/v0.3.0
+git ls-remote origin refs/heads/main refs/heads/dev 'refs/tags/v0.3.0^{}'
+```

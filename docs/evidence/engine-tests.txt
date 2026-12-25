@@ -1,0 +1,45 @@
+Core, Qwen, voice, supplied media and motion checks
+test_asset_limit (test_phase2.CoreTests.test_asset_limit) ... ok
+test_dag_and_mismatch (test_phase2.CoreTests.test_dag_and_mismatch) ... ok
+test_kokoro (test_phase2.CoreTests.test_kokoro) ... ok
+test_live_director_to_export (test_phase2.CoreTests.test_live_director_to_export) ... ok
+test_media_contracts (test_phase2.CoreTests.test_media_contracts) ... ok
+test_owner_boundary_and_file_validation (test_phase2.CoreTests.test_owner_boundary_and_file_validation) ... ok
+test_pairing_and_revocation (test_phase2.CoreTests.test_pairing_and_revocation) ... ok
+test_pairing_expiry (test_phase2.CoreTests.test_pairing_expiry) ... ok
+test_real_assembly (test_phase2.CoreTests.test_real_assembly) ... ok
+test_real_flite (test_phase2.CoreTests.test_real_flite) ... ok
+test_reject_unknown_revision_and_no_plan (test_phase2.CoreTests.test_reject_unknown_revision_and_no_plan) ... ok
+test_single_worker (test_phase2.CoreTests.test_single_worker) ... ok
+test_skills_and_timing (test_phase2.CoreTests.test_skills_and_timing) ... ok
+test_tls_identity (test_phase2.CoreTests.test_tls_identity) ... ok
+test_tts_overflow_and_language (test_phase2.CoreTests.test_tts_overflow_and_language) ... ok
+test_fallback_and_denial (test_phase3.Engines.test_fallback_and_denial) ... ok
+test_layouts_are_animated (test_phase3.Engines.test_layouts_are_animated) ... ok
+test_memory_policy (test_phase3.Engines.test_memory_policy) ... ok
+test_real_mixed_video (test_phase3.Engines.test_real_mixed_video) ... skipped 'Opt in with verified Wan weights and two authorized references'
+test_restricted_layout (test_phase3.Engines.test_restricted_layout) ... ok
+test_retry_dependents_and_integrity (test_phase3.Engines.test_retry_dependents_and_integrity) ... ok
+test_weights_reject_corruption (test_phase3.Engines.test_weights_reject_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 131.346s
+
+OK (skipped=1)
+
+Additional engine checks
+test_forced_generative_never_substitutes (test_phase3.Engines.test_forced_generative_never_substitutes) ... ok
+test_same_timeline_is_repeatable (test_phase3.Engines.test_same_timeline_is_repeatable) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.495s
+
+OK
+
+Full-weight mixed CPU check, metrics in engine-runs.json
+test_real_mixed_video (test_phase3.Engines.test_real_mixed_video) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1071.052s
+
+OK

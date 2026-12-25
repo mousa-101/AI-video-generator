@@ -1,0 +1,271 @@
+{
+  "host": "Debian Linux, x86-64 virtual CPU, 9967 MiB total RAM, no CUDA",
+  "python": "3.12.16",
+  "ffmpeg": "7.1.6",
+  "demo": {
+    "command": "python -m backend.demo --render",
+    "voice": "Kokoro ONNX int8",
+    "director": "Qwen2.5-1.5B-Instruct Q4_K_M",
+    "sha256": "06f5b8c7c5fa25cb283ad0e6ee96207f3b89bdb0630c417441a7cbdd824d9686",
+    "streams": [
+      {
+        "codec_name": "mpeg4",
+        "width": 854,
+        "height": 480,
+        "duration": "16.000000",
+        "nb_frames": "384"
+      },
+      {
+        "codec_name": "aac",
+        "duration": "16.000000",
+        "nb_frames": "751"
+      },
+      {
+        "codec_name": "mov_text",
+        "duration": "9.430000",
+        "nb_frames": "4"
+      }
+    ],
+    "scenes": [
+      {
+        "scene_id": 1,
+        "source": "rendered",
+        "actual_track": "A",
+        "fallback_reason": null,
+        "requested_track": "A",
+        "cached": false,
+        "metrics": {
+          "layout": "kinetic",
+          "frames": 192,
+          "size": [
+            854,
+            480
+          ],
+          "fps": 24
+        },
+        "speech_ms": 1558,
+        "sha256": "9b792c168578d3c99ace6cef0d389d043ada29adf6de77a0e3f16effb7988755"
+      },
+      {
+        "scene_id": 2,
+        "source": "rendered",
+        "actual_track": "A",
+        "fallback_reason": null,
+        "requested_track": "A",
+        "cached": false,
+        "metrics": {
+          "layout": "kinetic",
+          "frames": 192,
+          "size": [
+            854,
+            480
+          ],
+          "fps": 24
+        },
+        "speech_ms": 1430,
+        "sha256": "ae77b06b9eae13ec9403531f6862bc352fde951635aee408298d5f79c4fbf6d1"
+      }
+    ]
+  },
+  "text_only_probe": {
+    "profile": "cpu-check",
+    "device": "cpu",
+    "model": "Wan-AI/Wan2.1-VACE-1.3B-diffusers",
+    "model_revision": "ec4d2cb062b548996b179d493fdd05340de702a1+b535255bee98c2b0a59ea7c0ae2dcd0c6657b3b7",
+    "encoder": "UMT5-XXL Q8_0",
+    "seed": 71,
+    "conditioning": "text",
+    "frames": 5,
+    "size": [
+      80,
+      80
+    ],
+    "steps": 4,
+    "mean_frame_delta": 11.495,
+    "startup_and_text_s": 101.311,
+    "load_s": 5.58,
+    "inference_s": 141.678,
+    "elapsed_s": 248.714,
+    "peak_vram_mib": 0,
+    "transformer_dtype": "torch.float32",
+    "output_duration_ms": 3000,
+    "sha256": "265f326c4d792eb7adcc2916d2850bdf265e445f21e9e68d107d92258ff1efdb"
+  },
+  "scope": "Private local technical runs. Machine timings include startup and file I/O. No human visual grading, Windows run or GPU benchmark.",
+  "mixed": {
+    "sha256": "1a948b2cb62f3cc4c404a6dbed1114889e0d30d5b4014df2e94576477bbab552",
+    "scenes": [
+      {
+        "scene_id": 1,
+        "source": "rendered",
+        "actual_track": "A",
+        "fallback_reason": null,
+        "requested_track": "A",
+        "cached": false,
+        "metrics": {
+          "layout": "kinetic",
+          "frames": 48,
+          "size": [
+            480,
+            480
+          ],
+          "fps": 24
+        },
+        "speech_ms": 0,
+        "sha256": "96cb2e96fa56758b25d523e30e117fe8e14f6a22b4365ed57efaf67bbff1718c"
+      },
+      {
+        "scene_id": 2,
+        "source": "rendered",
+        "actual_track": "B",
+        "fallback_reason": null,
+        "requested_track": "B",
+        "cached": false,
+        "metrics": {
+          "profile": "cpu-check",
+          "device": "cpu",
+          "transformer_dtype": "torch.bfloat16",
+          "model": "Wan-AI/Wan2.1-VACE-1.3B-diffusers",
+          "model_revision": "ec4d2cb062b548996b179d493fdd05340de702a1+b535255bee98c2b0a59ea7c0ae2dcd0c6657b3b7",
+          "encoder": "UMT5-XXL Q8_0",
+          "seed": 71,
+          "conditioning": "text",
+          "frames": 5,
+          "size": [
+            80,
+            80
+          ],
+          "steps": 4,
+          "mean_frame_delta": 5.772,
+          "startup_and_text_s": 72.35,
+          "load_s": 10.517,
+          "inference_s": 317.37,
+          "elapsed_s": 400.602,
+          "peak_vram_mib": 0,
+          "peak_rss_mib": 6350
+        },
+        "speech_ms": 0,
+        "sha256": "73d47d6852969af2f4a23a380eb54d2e501a3019bd971eb729807b6084cf280c"
+      },
+      {
+        "scene_id": 3,
+        "source": "rendered",
+        "actual_track": "B",
+        "fallback_reason": null,
+        "requested_track": "B",
+        "cached": false,
+        "metrics": {
+          "first_frame_mae_255": 81.27,
+          "profile": "cpu-check",
+          "device": "cpu",
+          "transformer_dtype": "torch.float32",
+          "model": "Wan-AI/Wan2.1-VACE-1.3B-diffusers",
+          "model_revision": "ec4d2cb062b548996b179d493fdd05340de702a1+b535255bee98c2b0a59ea7c0ae2dcd0c6657b3b7",
+          "encoder": "UMT5-XXL Q8_0",
+          "seed": 71,
+          "conditioning": "first_frame",
+          "frames": 5,
+          "size": [
+            80,
+            80
+          ],
+          "steps": 4,
+          "mean_frame_delta": 27.633,
+          "startup_and_text_s": 81.895,
+          "load_s": 6.733,
+          "inference_s": 227.427,
+          "elapsed_s": 316.394,
+          "peak_vram_mib": 0,
+          "peak_rss_mib": 7855
+        },
+        "speech_ms": 0,
+        "sha256": "0638f3a242f004a94e8b28b60f45d8ffb993892fb0f3de670bdb54296351f478"
+      },
+      {
+        "scene_id": 4,
+        "source": "rendered",
+        "actual_track": "B",
+        "fallback_reason": null,
+        "requested_track": "B",
+        "cached": false,
+        "metrics": {
+          "first_frame_mae_255": 96.864,
+          "control_delta_255": 0.006,
+          "profile": "cpu-check",
+          "device": "cpu",
+          "transformer_dtype": "torch.float32",
+          "model": "Wan-AI/Wan2.1-VACE-1.3B-diffusers",
+          "model_revision": "ec4d2cb062b548996b179d493fdd05340de702a1+b535255bee98c2b0a59ea7c0ae2dcd0c6657b3b7",
+          "encoder": "UMT5-XXL Q8_0",
+          "seed": 71,
+          "conditioning": "source_video",
+          "frames": 5,
+          "size": [
+            80,
+            80
+          ],
+          "steps": 4,
+          "mean_frame_delta": 5.656,
+          "startup_and_text_s": 61.022,
+          "load_s": 5.306,
+          "inference_s": 248.715,
+          "elapsed_s": 315.557,
+          "peak_vram_mib": 0,
+          "peak_rss_mib": 7882
+        },
+        "speech_ms": 0,
+        "sha256": "6e29816074bae300e10e5fd5471485e2b6757fa9a521874b9075257359f7aa75"
+      }
+    ],
+    "report": {
+      "kind": "video",
+      "duration_ms": 8000,
+      "streams": [
+        {
+          "codec_name": "mpeg4",
+          "codec_type": "video",
+          "width": 480,
+          "height": 480,
+          "duration": "8.000000"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "duration": "8.000000"
+        },
+        {
+          "codec_name": "mov_text",
+          "codec_type": "subtitle",
+          "duration": "8.000000"
+        }
+      ]
+    }
+  },
+  "second_video_probe": {
+    "first_frame_mae_255": 94.31,
+    "control_delta_255": 2.077,
+    "profile": "cpu-check",
+    "device": "cpu",
+    "transformer_dtype": "torch.float32",
+    "model": "Wan-AI/Wan2.1-VACE-1.3B-diffusers",
+    "model_revision": "ec4d2cb062b548996b179d493fdd05340de702a1+b535255bee98c2b0a59ea7c0ae2dcd0c6657b3b7",
+    "encoder": "UMT5-XXL Q8_0",
+    "seed": 71,
+    "conditioning": "source_video",
+    "frames": 5,
+    "size": [
+      80,
+      80
+    ],
+    "steps": 4,
+    "mean_frame_delta": 10.803,
+    "startup_and_text_s": 56.081,
+    "load_s": 6.267,
+    "inference_s": 139.359,
+    "elapsed_s": 202.155,
+    "peak_vram_mib": 0,
+    "input_sha256": "06f5b8c7c5fa25cb283ad0e6ee96207f3b89bdb0630c417441a7cbdd824d9686",
+    "output_duration_ms": 2000,
+    "sha256": "893d623bdb7a8f1ff2ad84c98806a818b1426aebdaa808a91e24c8f1e62268f5"
+  }
+}
